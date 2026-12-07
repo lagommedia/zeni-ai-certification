@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { EnrollmentStatus } from "@/generated/prisma/client";
 import { assertRequiredLabsDone } from "@/lib/labs";
+import { assertCourseAccess } from "@/lib/course-access";
 
 export function certNumber(courseId: string, userId: string) {
   return `ZC-${courseId.slice(-6).toUpperCase()}${userId.slice(-4).toUpperCase()}`;
@@ -14,6 +15,7 @@ export function progressPercent(completed: number, total: number) {
 }
 
 export async function ensureEnrollment(userId: string, courseId: string) {
+  await assertCourseAccess(userId, courseId);
   const existing = await prisma.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId } },
   });
@@ -121,17 +123,20 @@ export async function issueCertificateIfEligible(userId: string, courseId: strin
   // dependency chain — GIF rendering included — is only ever loaded for a
   // request that actually issues a certificate, never for every page that
   // merely imports something else from this file.
-  after(async () => {
-    const { postCertificateCelebration } = await import("@/lib/slack");
-    await postCertificateCelebration({
-      recipientName: recipient.name,
-      recipientEmail: recipient.email,
-      courseTitle: course.title,
-      courseCategory: course.category,
-      certNumber: certificate.certNumber,
-      issuedAt: certificate.issuedAt,
+  // The celebration channel is internal — external learners aren't announced.
+  if (!recipient.isExternal) {
+    after(async () => {
+      const { postCertificateCelebration } = await import("@/lib/slack");
+      await postCertificateCelebration({
+        recipientName: recipient.name,
+        recipientEmail: recipient.email,
+        courseTitle: course.title,
+        courseCategory: course.category,
+        certNumber: certificate.certNumber,
+        issuedAt: certificate.issuedAt,
+      });
     });
-  });
+  }
 
   return { certificateIssued: true, certificate };
 }
@@ -236,6 +241,7 @@ export async function submitModuleQuizAttempt(
     include: { quiz: { include: { questions: { include: { choices: true }, orderBy: { order: "asc" } } } } },
   });
   if (!courseModule.quiz) throw new Error("This module doesn't have a quiz.");
+  await assertCourseAccess(userId, courseModule.courseId);
   await assertRequiredLabsDone(userId, moduleId);
 
   const result = gradeAnswers(courseModule.quiz.questions, answers, courseModule.quiz.passingScore);
@@ -269,6 +275,7 @@ export async function submitFinalExamAttempt(
     include: { finalExam: { include: { questions: { include: { choices: true }, orderBy: { order: "asc" } } } } },
   });
   if (!course.finalExam) throw new Error("This course doesn't have a final exam.");
+  await assertCourseAccess(userId, courseId);
 
   const result = gradeAnswers(course.finalExam.questions, answers, course.finalExam.passingScore);
 

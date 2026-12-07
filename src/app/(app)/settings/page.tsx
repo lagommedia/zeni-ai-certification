@@ -22,6 +22,8 @@ import { TeamNameInput } from "./team-name-input";
 import { NewCourseDialog } from "./new-course-dialog";
 import { NewTeamDialog } from "./new-team-dialog";
 import { deleteCourseAction } from "./actions";
+import { AddExternalUserDialog, EditCoursesDialog } from "./external-user-dialogs";
+import { setExternalAccessAction } from "./external-users-actions";
 import { deleteTeamAction } from "./teams-actions";
 import { Button } from "@/components/ui/button";
 import { FlaskConical, Pencil, Trash2 } from "lucide-react";
@@ -37,17 +39,24 @@ export default async function SettingsPage() {
   if (!user) return null;
   if (user.role !== "ADMIN") redirect("/courses");
 
-  const [courses, users, teams] = await Promise.all([
+  const [courses, allUsers, teams] = await Promise.all([
     prisma.course.findMany({
       orderBy: { createdAt: "asc" },
       include: { modules: { select: { id: true } }, enrollments: { select: { id: true } } },
     }),
-    prisma.user.findMany({ orderBy: { createdAt: "asc" } }),
+    prisma.user.findMany({
+      orderBy: { createdAt: "asc" },
+      include: { courseAccess: { select: { courseId: true } } },
+    }),
     prisma.team.findMany({
       orderBy: { createdAt: "asc" },
       include: { members: { select: { id: true, name: true } } },
     }),
   ]);
+
+  const users = allUsers.filter((u) => !u.isExternal);
+  const externalUsers = allUsers.filter((u) => u.isExternal);
+  const courseOptions = courses.map((c) => ({ id: c.id, title: c.title, published: c.published }));
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-10">
@@ -179,6 +188,87 @@ export default async function SettingsPage() {
                     </TableCell>
                   </TableRow>
                 ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-0.5">
+            <h2 className="text-lg font-semibold">Outside users</h2>
+            <p className="text-sm text-muted-foreground">
+              People without a zeni.ai address. They only see the courses you give them.
+            </p>
+          </div>
+          <AddExternalUserDialog courses={courseOptions} />
+        </div>
+        {externalUsers.length === 0 ? (
+          <p className="rounded-xl border border-dashed bg-card px-5 py-6 text-center text-sm text-muted-foreground">
+            No outside users yet.
+          </p>
+        ) : (
+          <div className="overflow-hidden rounded-xl border bg-card">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Email</TableHead>
+                  <TableHead>Courses</TableHead>
+                  <TableHead className="text-right">Access</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {externalUsers.map((person) => {
+                  const selected = person.courseAccess.map((a) => a.courseId);
+                  const removed = person.accessRevokedAt !== null;
+                  return (
+                    <TableRow key={person.id}>
+                      <TableCell className="font-medium">
+                        {person.name}
+                        {removed && (
+                          <Badge variant="outline" className="ml-2 text-[10px]">
+                            Access removed
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{person.email}</TableCell>
+                      <TableCell className="max-w-xs whitespace-normal text-muted-foreground">
+                        {courseOptions
+                          .filter((c) => selected.includes(c.id))
+                          .map((c) => c.title)
+                          .join(", ") || "None"}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center justify-end gap-1">
+                          <EditCoursesDialog
+                            userId={person.id}
+                            name={person.name}
+                            courses={courseOptions}
+                            selected={selected}
+                          />
+                          <form action={setExternalAccessAction}>
+                            <input type="hidden" name="userId" value={person.id} />
+                            <input type="hidden" name="remove" value={(!removed).toString()} />
+                            <ConfirmSubmitButton
+                              size="sm"
+                              variant="ghost"
+                              className={removed ? undefined : "text-destructive hover:text-destructive"}
+                              confirmMessage={
+                                removed
+                                  ? `Restore access for ${person.name}?`
+                                  : `Remove access for ${person.name}? They'll be signed out. Their progress and certificates are kept.`
+                              }
+                            >
+                              {removed ? "Restore access" : "Remove access"}
+                            </ConfirmSubmitButton>
+                          </form>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

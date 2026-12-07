@@ -20,14 +20,17 @@ export function MobileNav({
   role,
   unreadCount,
   canViewAnalytics,
+  isExternal,
 }: {
   role: "ADMIN" | "USER";
   unreadCount: number;
   canViewAnalytics: boolean;
+  isExternal: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const items = NAV_ITEMS.filter((item) => {
+    if (item.internalOnly && isExternal) return false;
     if (item.analyticsAccess) return canViewAnalytics;
     return !item.adminOnly || role === "ADMIN";
   });

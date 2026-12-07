@@ -26,11 +26,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-svh w-full">
-      <AppSidebar role={user.role} unreadCount={unreadCount} canViewAnalytics={canViewAnalytics} />
+      <AppSidebar role={user.role} unreadCount={unreadCount} canViewAnalytics={canViewAnalytics} isExternal={user.isExternal} />
       <div className="flex min-h-svh flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-15 items-center justify-between border-b bg-card/85 px-4 backdrop-blur-md md:px-7">
           <div className="flex items-center gap-2">
-            <MobileNav role={user.role} unreadCount={unreadCount} canViewAnalytics={canViewAnalytics} />
+            <MobileNav role={user.role} unreadCount={unreadCount} canViewAnalytics={canViewAnalytics} isExternal={user.isExternal} />
           </div>
           <UserMenu
             user={{

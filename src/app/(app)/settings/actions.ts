@@ -244,6 +244,10 @@ export async function updateUserRoleAction(formData: FormData) {
   const role = String(formData.get("role") ?? "USER") as Role;
   if (!userId) throw new Error("Missing userId");
 
+  if (role === "ADMIN") {
+    const target = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+    if (target.isExternal) throw new Error("Outside users can't be admins");
+  }
   await prisma.user.update({ where: { id: userId }, data: { role } });
 
   revalidatePath("/settings");

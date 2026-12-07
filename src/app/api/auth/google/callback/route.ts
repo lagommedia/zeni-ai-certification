@@ -7,6 +7,7 @@ import {
   exchangeGoogleAuthCode,
   OAUTH_STATE_COOKIE,
 } from "@/lib/google-auth";
+import { decideSignIn } from "@/lib/sign-in-policy";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
@@ -31,17 +32,24 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(new URL("/login?error=oauth", request.url));
   }
 
-  const emailDomain = profile.email.split("@")[1]?.toLowerCase();
-  if (!profile.email_verified || emailDomain !== ALLOWED_GOOGLE_DOMAIN) {
-    return NextResponse.redirect(new URL("/login?error=domain", request.url));
+  // Exact matches only: added users are stored lowercase, while older rows may
+  // carry Google's original casing.
+  const existing =
+    (await prisma.user.findUnique({ where: { email: profile.email.toLowerCase() } })) ??
+    (await prisma.user.findUnique({ where: { email: profile.email } }));
+
+  const decision = decideSignIn({
+    email: profile.email,
+    emailVerified: profile.email_verified,
+    allowedDomain: ALLOWED_GOOGLE_DOMAIN,
+    existing,
+  });
+  if (decision.action === "reject") {
+    return NextResponse.redirect(new URL(`/login?error=${decision.reason}`, request.url));
   }
 
-  let user = await prisma.user.findUnique({ where: { email: profile.email } });
-  if (!user) {
-    user = await prisma.user.create({
-      data: { name: profile.name, email: profile.email },
-    });
-  }
+  const user =
+    existing ?? (await prisma.user.create({ data: { name: profile.name, email: profile.email } }));
 
   await createSession(user.id, user.role);
   return NextResponse.redirect(new URL("/courses", request.url));

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { progressPercent } from "@/lib/courses";
+import { visibleCoursesWhere } from "@/lib/course-access";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, Clock, PlayCircle } from "lucide-react";
@@ -17,7 +18,7 @@ export default async function CoursesPage() {
   if (!user) return null;
 
   const courses = await prisma.course.findMany({
-    where: { published: true },
+    where: visibleCoursesWhere(user),
     orderBy: { createdAt: "asc" },
     include: {
       modules: { select: { id: true } },
@@ -38,7 +39,9 @@ export default async function CoursesPage() {
       <div className="flex flex-col gap-1">
         <h1 className="text-h4 font-medium text-sapphire">Courses</h1>
         <p className="text-sm text-muted-foreground">
-          {completedCourses} of {totalCourses} courses completed. Keep going, {user.name.split(" ")[0]}.
+          {totalCourses === 0
+            ? "No courses have been assigned to you yet."
+            : `${completedCourses} of ${totalCourses} courses completed. Keep going, ${user.name.split(" ")[0]}.`}
         </p>
       </div>
 

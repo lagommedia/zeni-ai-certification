@@ -1,7 +1,8 @@
 import Image from "next/image";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  domain: "Only @zeni.ai Google accounts can sign in to this app.",
+  domain: "That Google account doesn't have access. Use your @zeni.ai account, or the address you were invited with.",
+  revoked: "Your access has been removed. Contact your Zeni administrator.",
   oauth: "Something went wrong signing in with Google. Please try again.",
 };
 
@@ -24,7 +25,7 @@ export default async function LoginPage({
         </div>
         <h1 className="text-h4 font-medium text-sapphire">Sign in to keep learning</h1>
         <p className="max-w-sm text-sm text-muted-foreground">
-          Sign in with your Zeni Google Workspace account to continue.
+          Sign in with your Zeni Google account, or the Google account you were invited with.
         </p>
       </div>
 

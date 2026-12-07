@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureEnrollment, getUnlockedModuleIds } from "@/lib/courses";
 import { getUnmetRequiredLabs } from "@/lib/labs";
+import { hasCourseAccess } from "@/lib/course-access";
 import { resolveVideoEmbed } from "@/lib/video";
 import { isHonorCallout } from "@/lib/module-content";
 import { shuffle } from "@/lib/shuffle";
@@ -32,6 +33,7 @@ export default async function ModuleQuizPage({
     },
   });
   if (!courseModule || courseModule.courseId !== courseId || !courseModule.quiz) notFound();
+  if (!(await hasCourseAccess(user.id, courseId))) notFound();
 
   const enrollment = await ensureEnrollment(user.id, courseId);
   const progressRows = await prisma.moduleProgress.findMany({ where: { enrollmentId: enrollment.id } });

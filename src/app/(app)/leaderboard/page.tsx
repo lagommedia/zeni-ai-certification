@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { computeLeaderboard, percentileBucket, type EnrollmentInfo, type ModuleCompletionInfo } from "@/lib/leaderboard";
@@ -11,18 +12,25 @@ const DEPARTMENT_TOP_N = 3;
 export default async function LeaderboardPage() {
   const user = await getCurrentUser();
   if (!user) return null;
+  if (user.isExternal) redirect("/courses");
 
+  const employee = { isExternal: false };
   const [users, teams, enrollments, moduleProgress, attempts] = await Promise.all([
-    prisma.user.findMany({ select: { id: true, name: true, email: true, avatarColor: true, teamId: true } }),
+    prisma.user.findMany({
+      where: employee,
+      select: { id: true, name: true, email: true, avatarColor: true, teamId: true },
+    }),
     prisma.team.findMany({ orderBy: { createdAt: "asc" }, select: { id: true, name: true } }),
     prisma.enrollment.findMany({
+      where: { user: employee },
       select: { userId: true, courseId: true, startedAt: true, completedAt: true },
     }),
     prisma.moduleProgress.findMany({
-      where: { completed: true, completedAt: { not: null } },
+      where: { completed: true, completedAt: { not: null }, enrollment: { user: employee } },
       select: { completedAt: true, enrollment: { select: { userId: true } } },
     }),
     prisma.quizAttempt.findMany({
+      where: { user: employee },
       select: { quizId: true, userId: true, score: true, passed: true, createdAt: true },
     }),
   ]);

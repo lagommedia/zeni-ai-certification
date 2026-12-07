@@ -10,7 +10,8 @@ export const getCurrentUser = cache(async () => {
   if (!session) return null;
 
   const user = await prisma.user.findUnique({ where: { id: session.userId } });
-  return user;
+  // Removing someone's access takes effect on their next request.
+  return user?.accessRevokedAt ? null : user;
 });
 
 export async function requireUser() {

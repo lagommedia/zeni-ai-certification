@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ensureEnrollment } from "@/lib/courses";
+import { hasCourseAccess } from "@/lib/course-access";
 import { shuffle } from "@/lib/shuffle";
 import { Button } from "@/components/ui/button";
 import { QuizQuestions } from "@/components/quiz-questions";
@@ -27,6 +28,7 @@ export default async function FinalExamPage({
     },
   });
   if (!course || !course.finalExam) notFound();
+  if (!(await hasCourseAccess(user.id, courseId))) notFound();
 
   const enrollment = await ensureEnrollment(user.id, courseId);
   if (enrollment.status !== "COMPLETED") redirect(`/courses/${courseId}`);

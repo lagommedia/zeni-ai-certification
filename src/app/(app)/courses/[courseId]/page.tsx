@@ -23,6 +23,7 @@ import {
 import { toggleModuleAction } from "./actions";
 import { isHonorCallout, OBJECTIVES_BLOCK_HEADING } from "@/lib/module-content";
 import { toLabAttemptView } from "@/lib/labs";
+import { hasCourseAccess } from "@/lib/course-access";
 import type { LabAttemptView } from "@/lib/lab-events";
 
 const LEVEL_LABEL: Record<string, string> = {
@@ -50,7 +51,7 @@ export default async function CourseDetailPage({
       finalExam: { include: { questions: true } },
     },
   });
-  if (!course) notFound();
+  if (!course || !(await hasCourseAccess(user.id, courseId))) notFound();
 
   const enrollment = await ensureEnrollment(user.id, courseId);
   const progressRows = await prisma.moduleProgress.findMany({

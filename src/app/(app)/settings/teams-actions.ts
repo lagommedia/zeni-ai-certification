@@ -48,6 +48,8 @@ export async function assignUserTeamAction(formData: FormData) {
   const teamId = String(formData.get("teamId") ?? "");
   if (!userId) throw new Error("Missing userId");
 
+  const target = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (target.isExternal) throw new Error("Outside users can't be added to teams");
   const nextTeamId = teamId && teamId !== "none" ? teamId : null;
 
   await prisma.$transaction(async (tx) => {

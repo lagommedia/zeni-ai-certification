@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/prisma";
+import { hasCourseAccess } from "@/lib/course-access";
 import { applyLabEvent } from "@/lib/lab-state";
 import type { LabAttemptView, LabEvent } from "@/lib/lab-events";
 
@@ -28,6 +29,7 @@ export function toLabAttemptView(row: AttemptRow): LabAttemptView {
 /** Admins can open any lab; everyone else needs an enrollment in the lab's course. */
 export async function canAccessCourse(user: { id: string; role: string }, courseId: string) {
   if (user.role === "ADMIN") return true;
+  if (!(await hasCourseAccess(user.id, courseId))) return false;
   const enrollment = await prisma.enrollment.findUnique({
     where: { userId_courseId: { userId: user.id, courseId } },
     select: { id: true },

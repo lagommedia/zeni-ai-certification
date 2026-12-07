@@ -6,10 +6,9 @@ const USERINFO_ENDPOINT = "https://www.googleapis.com/oauth2/v3/userinfo";
 
 export const OAUTH_STATE_COOKIE = "google_oauth_state";
 
-// Only Google accounts on this Workspace domain may sign in — every other
-// domain (including regular @gmail.com) is rejected in the callback, even
-// though `hd` below already hints Google's account chooser to this domain.
-// The hint alone is not a security boundary; the callback re-checks it.
+// Accounts on this Workspace domain sign themselves up. Any other account
+// (including @gmail.com) is rejected in the callback unless an admin has added
+// that address as an external user — see lib/sign-in-policy.ts.
 export const ALLOWED_GOOGLE_DOMAIN = process.env.ALLOWED_GOOGLE_DOMAIN ?? "zeni.ai";
 
 function getClientCredentials() {
@@ -37,9 +36,6 @@ export function buildGoogleAuthorizationUrl({
     response_type: "code",
     scope: "openid email profile",
     state,
-    // Hints Google's account chooser to the Workspace domain — a UX nicety,
-    // not the security check (see ALLOWED_GOOGLE_DOMAIN above).
-    hd: ALLOWED_GOOGLE_DOMAIN,
     prompt: "select_account",
   });
   return `${AUTHORIZATION_ENDPOINT}?${params.toString()}`;
