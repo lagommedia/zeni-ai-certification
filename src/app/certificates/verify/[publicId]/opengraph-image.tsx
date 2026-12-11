@@ -126,7 +126,10 @@ export default async function Image({ params }: { params: Promise<{ publicId: st
                   fontWeight: 600,
                 }}
               >
-                ✓ Verified at university.zeni.ai
+                <svg width="18" height="18" viewBox="0 0 24 24" style={{ marginRight: 8 }}>
+                  <path d="M20 6 9 17l-5-5" fill="none" stroke="#1B806A" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Verified at university.zeni.ai
               </div>
             </div>
           )}
