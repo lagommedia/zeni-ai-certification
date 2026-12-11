@@ -1,4 +1,8 @@
 import Image from "next/image";
+import { Award, BookOpen, Check, Play } from "lucide-react";
+import { LedgerBackground } from "./ledger-background";
+import styles from "./login.module.css";
+import { TypedPhrase } from "./typed-phrase";
 
 const ERROR_MESSAGES: Record<string, string> = {
   domain: "That Google account doesn't have access. Use your @zeni.ai account, or the address you were invited with.",
@@ -15,38 +19,89 @@ export default async function LoginPage({
   const errorMessage = error ? (ERROR_MESSAGES[error] ?? ERROR_MESSAGES.oauth) : null;
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-background px-4 py-12">
-      <div className="mb-10 flex flex-col items-center gap-3 text-center">
-        <div className="flex items-center gap-2.5">
-          <Image src="/brand/zeni-logo.svg" alt="Zeni" width={104} height={24} priority />
-          <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-semibold text-hero">
-            Certification
-          </span>
+    <div className={styles.page}>
+      <LedgerBackground />
+
+      <header className="relative flex flex-wrap items-center justify-between gap-4 px-6 py-7 sm:px-14">
+        <div className="flex items-center gap-3">
+          <Image src="/brand/zeni-logo-dark-bg.svg" alt="Zeni" width={88} height={26} priority />
+          <span className="border-l border-[#97C3B9]/35 pl-3 text-[15px] font-semibold text-[#97C3B9]">University</span>
         </div>
-        <h1 className="text-h4 font-medium text-sapphire">Sign in to keep learning</h1>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          Sign in with your Zeni Google account, or the Google account you were invited with.
-        </p>
-      </div>
-
-      <div className="flex w-full max-w-xs flex-col gap-4">
-        {errorMessage && (
-          <p className="rounded-lg bg-destructive/10 px-4 py-3 text-center text-sm text-destructive">
-            {errorMessage}
-          </p>
-        )}
-
-        <a
-          href="/api/auth/google"
-          className="flex w-full items-center justify-center gap-3 rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
-        >
-          <GoogleIcon className="size-4.5" />
-          Sign in with Google
+        <a href="https://www.zeni.ai" className="text-sm font-semibold text-[#D5E7E3] hover:text-white">
+          Back to zeni.ai
         </a>
+      </header>
+
+      <div className="relative mx-auto flex max-w-[1000px] flex-col items-center gap-[30px] px-6 pb-16 pt-8 text-center sm:pt-12">
+        <div className="flex flex-col items-center gap-[18px]">
+          <h1 className="m-0 text-[44px] font-semibold leading-none tracking-[-0.045em] sm:text-[72px]">
+            <span className="sr-only">Learn to review, reconcile and close the books with AI.</span>
+            <span aria-hidden="true">
+              Learn to
+              <br />
+            </span>
+            <TypedPhrase />
+          </h1>
+          <p className="m-0 max-w-[600px] text-lg leading-relaxed text-white/70">
+            Short readings, narrated walkthroughs and hands-on labs that teach you to work alongside Zeni&rsquo;s AI
+            Accountant and AI CFO.
+          </p>
+        </div>
+
+        <main className={`${styles.glass} flex w-full max-w-[440px] flex-col gap-4 rounded-2xl p-[26px] text-left`}>
+          <h2 className="m-0 text-[17px] font-semibold">Sign in to keep learning</h2>
+          {errorMessage && (
+            <p role="alert" className="m-0 rounded-lg bg-[#EB535D]/15 px-4 py-3 text-sm text-[#FFC2C6]">
+              {errorMessage}
+            </p>
+          )}
+          <a
+            href="/api/auth/google"
+            className={`${styles.googleButton} flex h-[52px] items-center justify-center gap-3 rounded-full text-base font-bold`}
+          >
+            <span className="flex size-7 items-center justify-center rounded-full bg-white">
+              <GoogleIcon className="size-4" />
+            </span>
+            Sign in with Google
+          </a>
+          <p className="m-0 text-[13.5px] leading-normal text-white/65">
+            Use your Zeni Google account, or the Google account you were invited with.
+          </p>
+        </main>
+
+        <ul className="m-0 grid w-full max-w-[880px] list-none grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 p-0 text-left">
+          {FEATURES.map((f, i) => (
+            <li
+              key={f.title}
+              className={`${styles.chip} flex items-center gap-3 rounded-xl px-4 py-3.5`}
+              style={{ animationDelay: `${0.3 + i * 0.15}s` }}
+            >
+              <span className="flex size-9 flex-none items-center justify-center rounded-[9px] bg-[#6FE0BF]/15">
+                <f.Icon className="size-[18px] text-[#6FE0BF]" aria-hidden="true" />
+              </span>
+              <span className="flex flex-col gap-0.5">
+                <span className="text-[15px] font-semibold">{f.title}</span>
+                <span className="text-[12.5px] text-white/60">{f.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3.5 py-2 text-[13.5px] font-semibold">
+          <span className={`${styles.liveDot} size-[7px] rounded-full bg-[#6FE0BF]`} />
+          Labs run on real Zeni screens with a sample company
+        </span>
       </div>
     </div>
   );
 }
+
+const FEATURES = [
+  { title: "Readings", detail: "How the AI does the work", Icon: BookOpen },
+  { title: "Narrated videos", detail: "Walkthroughs of each screen", Icon: Play },
+  { title: "Hands-on labs", detail: "Review, recode, approve", Icon: Check },
+  { title: "Final exam", detail: "Earn your certificate", Icon: Award },
+];
 
 function GoogleIcon({ className }: { className?: string }) {
   return (

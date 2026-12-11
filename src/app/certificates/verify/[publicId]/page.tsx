@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { CertificateCard } from "@/components/certificate-card";
 
 export const metadata: Metadata = {
-  title: "Verify a Zeni Certification certificate",
+  title: "Verify a Zeni University certificate",
 };
 
 export default async function VerifyCertificatePage({
@@ -52,7 +52,7 @@ export default async function VerifyCertificatePage({
       </div>
 
       <p className="mt-6 max-w-sm text-center text-xs text-muted-foreground">
-        This page confirms a certificate issued by Zeni Certification. Anyone with this link can verify
+        This page confirms a certificate issued by Zeni University. Anyone with this link can verify
         its authenticity — no account required.
       </p>
     </div>
