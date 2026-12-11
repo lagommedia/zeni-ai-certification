@@ -4,8 +4,8 @@ import { manrope } from "@/fonts/manrope";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Zeni Certification",
-  description: "Zeni Certification training platform",
+  title: "Zeni University",
+  description: "Zeni University training platform",
 };
 
 export default function RootLayout({

@@ -1,0 +1,271 @@
+/* Zeni University sign-in page.
+   Dark hero + very subtle "AI Accountant" ledger background.
+   All motion is disabled under prefers-reduced-motion (bottom of file). */
+
+.page {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #fafafa;
+  background: linear-gradient(180deg, #131e1f 0%, #162324 60%, #1a2c2d 100%);
+}
+
+/* ---------- Headline gradient + caret ---------- */
+
+.gradientText {
+  background: linear-gradient(92deg, #9ff2e0, #ffc174, #9ff2e0);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+.caret {
+  display: inline-block;
+  width: 4px;
+  height: 0.82em;
+  margin-left: 6px;
+  vertical-align: -0.06em;
+  border-radius: 2px;
+  background: #9ff2e0;
+  animation: caret 1s steps(1) infinite;
+}
+
+/* ---------- Sign-in card ---------- */
+
+.glass {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.googleButton {
+  background: #6fe0bf;
+  color: #162324;
+  transition: background-color 0.2s ease;
+}
+.googleButton:hover {
+  background: #9ff2e0;
+}
+.googleButton:focus-visible {
+  outline: 2px solid #9ff2e0;
+  outline-offset: 3px;
+}
+
+.chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease;
+  animation: up 0.7s ease-out both;
+}
+.chip:hover {
+  border-color: rgba(159, 242, 224, 0.45);
+}
+
+.liveDot {
+  animation: live 1.4s ease-in-out infinite;
+}
+
+/* ---------- Background: ledger + charts ---------- */
+
+.bg {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 880px;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.3;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 82%, transparent 100%);
+}
+
+.ledger {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 55%, transparent 100%);
+}
+
+.row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 44px;
+  box-sizing: border-box;
+  padding-left: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(250, 250, 250, 0.2);
+  border-bottom: 1px solid rgba(151, 195, 185, 0.06);
+  animation: flash 12s linear var(--dl) infinite;
+}
+
+.vendor {
+  flex: 0 0 110px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pill {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(250, 250, 250, 0.2);
+  animation: code 12s linear var(--dl) infinite;
+}
+.pillFlag {
+  animation-name: codeFlag;
+}
+
+.amount {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.tickBox {
+  position: relative;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(151, 195, 185, 0.2);
+}
+.tick {
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border-right: 1.5px solid #6fe0bf;
+  border-bottom: 1.5px solid #6fe0bf;
+  opacity: 0;
+  animation: tick 12s linear var(--dl) infinite;
+}
+.tickFlag {
+  animation-name: tickFlag;
+}
+
+.charts {
+  position: absolute;
+  right: 3%;
+  top: 120px;
+  width: 28%;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  color: rgba(250, 250, 250, 0.22);
+  -webkit-mask-image: linear-gradient(270deg, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(270deg, #000 0%, #000 55%, transparent 100%);
+}
+
+.chartLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+.chartValue {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  stroke-dasharray: 440;
+  animation: draw 12s ease-in-out infinite;
+}
+.area {
+  animation: area 12s ease-in-out infinite;
+}
+.bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  transform-origin: bottom;
+  animation: grow 12s ease-out var(--dl) infinite both;
+}
+.fill {
+  height: 100%;
+  border-radius: 9px;
+  background: rgba(111, 224, 191, 0.45);
+  animation: fill 12s ease-in-out infinite;
+}
+
+.scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 140px;
+  background: linear-gradient(180deg, rgba(111, 224, 191, 0) 0%, rgba(111, 224, 191, 0.05) 75%, rgba(111, 224, 191, 0.12) 100%);
+  border-bottom: 1px solid rgba(159, 242, 224, 0.28);
+  animation: scan 12s linear infinite;
+}
+.sparkle {
+  position: absolute;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+@keyframes caret { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes up { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
+@keyframes live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes scan { 0% { transform: translateY(-140px); } 100% { transform: translateY(740px); } }
+@keyframes flash { 0% { background: rgba(111, 224, 191, 0.07); } 7%, 100% { background: transparent; } }
+@keyframes code {
+  0% { background: rgba(255, 255, 255, 0.03); color: rgba(250, 250, 250, 0.2); }
+  2%, 82% { background: rgba(111, 224, 191, 0.12); color: rgba(159, 242, 224, 0.6); }
+  92%, 100% { background: rgba(255, 255, 255, 0.03); color: rgba(250, 250, 250, 0.2); }
+}
+@keyframes codeFlag {
+  0% { background: rgba(255, 255, 255, 0.03); color: rgba(250, 250, 250, 0.2); }
+  2%, 38% { background: rgba(238, 186, 125, 0.14); color: rgba(255, 193, 116, 0.65); }
+  44%, 82% { background: rgba(111, 224, 191, 0.12); color: rgba(159, 242, 224, 0.6); }
+  92%, 100% { background: rgba(255, 255, 255, 0.03); color: rgba(250, 250, 250, 0.2); }
+}
+@keyframes tick {
+  0%, 1% { opacity: 0; transform: scale(0.5) rotate(45deg); }
+  4%, 82% { opacity: 1; transform: scale(1) rotate(45deg); }
+  92%, 100% { opacity: 0; transform: scale(1) rotate(45deg); }
+}
+@keyframes tickFlag {
+  0%, 40% { opacity: 0; transform: scale(0.5) rotate(45deg); }
+  45%, 82% { opacity: 1; transform: scale(1) rotate(45deg); }
+  92%, 100% { opacity: 0; transform: scale(1) rotate(45deg); }
+}
+@keyframes draw { 0% { stroke-dashoffset: 440; } 45%, 88% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes area { 0%, 30% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes grow { 0% { transform: scaleY(0); } 30%, 88% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+@keyframes fill { 0% { width: 0%; } 80%, 92% { width: 100%; opacity: 1; } 100% { width: 100%; opacity: 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 0.9; transform: scale(1.1); } }
+
+/* Background is decoration only: hide it on small screens where it would sit behind content. */
+@media (max-width: 900px) {
+  .ledger,
+  .charts {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before,
+  .page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -42,7 +42,7 @@ export function MobileNav({
       </SheetTrigger>
       <SheetContent side="left" className="w-72 gap-0 border-none bg-sidebar p-0 text-sidebar-foreground">
         <SheetHeader className="flex flex-col gap-2 px-5 pb-4 pt-5">
-          <SheetTitle className="sr-only">Zeni Certification</SheetTitle>
+          <SheetTitle className="sr-only">Zeni University</SheetTitle>
           <Image src="/brand/zeni-logo-dark-bg.svg" alt="Zeni" width={96} height={28} />
           <p className="text-[13px] font-medium text-sidebar-foreground/70">AI Certification</p>
         </SheetHeader>
