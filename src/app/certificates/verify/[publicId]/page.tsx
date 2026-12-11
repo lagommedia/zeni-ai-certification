@@ -4,9 +4,11 @@ import { prisma } from "@/lib/prisma";
 import { BadgeCheck } from "lucide-react";
 import type { Metadata } from "next";
 import { CertificateCard } from "@/components/certificate-card";
+import { getCertificateHighlights } from "@/lib/certificate-highlights";
 
 export const metadata: Metadata = {
   title: "Verify a Zeni University certificate",
+  description: "A verified Zeni University certificate of completion.",
 };
 
 export default async function VerifyCertificatePage({
@@ -22,6 +24,7 @@ export default async function VerifyCertificatePage({
   const certificate = await prisma.certificate.findUnique({
     where: { publicId },
     select: {
+      courseId: true,
       certNumber: true,
       issuedAt: true,
       user: { select: { name: true } },
@@ -30,6 +33,8 @@ export default async function VerifyCertificatePage({
   });
 
   if (!certificate) notFound();
+
+  const highlights = await getCertificateHighlights(certificate.courseId);
 
   return (
     <div className="flex min-h-svh flex-col items-center justify-center bg-background px-4 py-12">
@@ -41,13 +46,15 @@ export default async function VerifyCertificatePage({
         </div>
       </div>
 
-      <div className="w-full max-w-xl">
+      <div className="w-full max-w-5xl">
         <CertificateCard
           recipientName={certificate.user.name}
           courseTitle={certificate.course.title}
           courseCategory={certificate.course.category}
           issuedAt={certificate.issuedAt}
           certNumber={certificate.certNumber}
+          publicId={publicId}
+          highlights={highlights}
         />
       </div>
 

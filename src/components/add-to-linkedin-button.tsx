@@ -1,6 +1,5 @@
 "use client";
 
-import { toPng } from "html-to-image";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { buildLinkedInAddCertificateUrl } from "@/lib/linkedin";
@@ -13,18 +12,22 @@ function LinkedInGlyph() {
   );
 }
 
-/** Renders the on-screen .certificate-card as a PNG and triggers a download of it. */
-async function downloadCertificateImage(certNumber: string) {
-  const node = document.querySelector<HTMLElement>(".certificate-card");
-  if (!node) return false;
+/** Downloads the certificate's badge as a square PNG (rendered server-side at
+ *  /certificates/verify/[publicId]/badge) for the learner to attach on LinkedIn.
+ *  A square badge stays legible in LinkedIn's small media thumbnails, where a
+ *  full landscape certificate would not. */
+async function downloadBadgeImage(publicId: string, certNumber: string) {
+  const res = await fetch(`/certificates/verify/${encodeURIComponent(publicId)}/badge`);
+  if (!res.ok) return false;
 
-  const dataUrl = await toPng(node, { pixelRatio: 2 });
+  const blobUrl = URL.createObjectURL(await res.blob());
   const link = document.createElement("a");
-  link.href = dataUrl;
-  link.download = `${certNumber}-certificate.png`;
+  link.href = blobUrl;
+  link.download = `${certNumber}-badge.png`;
   document.body.appendChild(link);
   link.click();
   link.remove();
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 10_000);
   return true;
 }
 
@@ -47,11 +50,11 @@ export function AddToLinkedInButton({
     window.open(url, "_blank", "noopener,noreferrer");
 
     try {
-      const downloaded = await downloadCertificateImage(certNumber);
+      const downloaded = await downloadBadgeImage(publicId, certNumber);
       if (downloaded) {
-        toast("Certificate image downloaded", {
+        toast("Certificate badge downloaded", {
           description:
-            "LinkedIn can't be prefilled with an image — attach the downloaded file under \"Media\" on the form that just opened.",
+            "LinkedIn can't be prefilled with an image — attach the downloaded badge under \"Media\" on the form that just opened.",
         });
       }
     } catch {

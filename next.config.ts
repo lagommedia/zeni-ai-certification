@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Certificate images are drawn server-side with next/og and read Manrope and
+  // the Zeni logos from disk; make sure those files ship with every route.
+  outputFileTracingIncludes: {
+    "/**": ["./src/fonts/Manrope-*.ttf", "./public/brand/zeni-logo*.svg"],
+  },
   experimental: {
     serverActions: {
       // Raised from the 1MB default so admins can upload module video files

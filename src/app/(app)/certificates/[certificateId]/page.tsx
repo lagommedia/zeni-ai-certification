@@ -8,6 +8,7 @@ import { PrintButton } from "./print-button";
 import { AddToLinkedInButton } from "@/components/add-to-linkedin-button";
 import { CertificateCard } from "@/components/certificate-card";
 import { CertificateCelebration } from "@/components/certificate-celebration";
+import { getCertificateHighlights } from "@/lib/certificate-highlights";
 
 export default async function CertificateDetailPage({
   params,
@@ -25,8 +26,10 @@ export default async function CertificateDetailPage({
 
   if (!certificate || certificate.userId !== user.id) notFound();
 
+  const highlights = await getCertificateHighlights(certificate.courseId);
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <Suspense fallback={null}>
         <CertificateCelebration />
       </Suspense>
@@ -56,6 +59,8 @@ export default async function CertificateDetailPage({
         courseCategory={certificate.course.category}
         issuedAt={certificate.issuedAt}
         certNumber={certificate.certNumber}
+        publicId={certificate.publicId}
+        highlights={highlights}
       />
     </div>
   );
